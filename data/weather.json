@@ -1,12 +1,12 @@
 {
-  "fetchedAt": "2026-12-01T13:00:44Z",
+  "fetchedAt": "2026-12-01T14:00:40Z",
   "boat": {
-    "lat": 16.053965,
-    "lon": -39.908008,
-    "fix": "2026-12-01T12:56:30Z"
+    "lat": 16.041391,
+    "lon": -40.020746,
+    "fix": "2026-12-01T13:56:30Z"
   },
   "projection": {
-    "courseDeg": 248,
+    "courseDeg": 270,
     "speedKts": 5.9,
     "note": "straight line on current course at 24 h average speed"
   },
@@ -31,7 +31,7 @@
   },
   "alerts": [],
   "errors": {
-    "openMeteo": "HTTPError: HTTP Error 503: Service Unavailable"
+    "openMeteo": "URLError: <urlopen error _ssl.c:1001: The handshake operation timed out>"
   },
   "tropical": {
     "activeStorms": [],
