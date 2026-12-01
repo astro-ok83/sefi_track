@@ -1,13 +1,13 @@
 {
-  "fetchedAt": "2026-12-01T14:00:40Z",
+  "fetchedAt": "2026-12-01T15:00:38Z",
   "boat": {
-    "lat": 16.041391,
-    "lon": -40.020746,
-    "fix": "2026-12-01T13:56:30Z"
+    "lat": 16.028666,
+    "lon": -40.131941,
+    "fix": "2026-12-01T14:56:30Z"
   },
   "projection": {
     "courseDeg": 270,
-    "speedKts": 5.9,
+    "speedKts": 6.0,
     "note": "straight line on current course at 24 h average speed"
   },
   "thresholds": {
@@ -31,7 +31,8 @@
   },
   "alerts": [],
   "errors": {
-    "openMeteo": "URLError: <urlopen error _ssl.c:1001: The handshake operation timed out>"
+    "openMeteo": "URLError: <urlopen error _ssl.c:1001: The handshake operation timed out>",
+    "highSeas": "TimeoutError: The read operation timed out"
   },
   "tropical": {
     "activeStorms": [],
@@ -41,11 +42,6 @@
       "text": "000 ABNT20 KNHC 302309 TWOAT Tropical Weather Outlook NWS National Hurricane Center Miami FL 700 PM EST Mon Nov 30 2026 For the North Atlantic...Caribbean Sea and the Gulf of America: Tropical cyclone formation is not expected during the next 7 days. This is the last regularly scheduled Tropical Weather Outlook of the 2026 Atlantic Hurricane Season. Routine issuance of the Tropical Weather Outlook will resume on May 15, 2027. During the off-season, Special Tropical Weather Outlooks will be issued as conditions warrant. $$ Forecaster Adams",
       "formationChances": []
     }
-  },
-  "highSeas": {
-    "issued": "1030 UTC TUE DEC 1 2026",
-    "warnings": [],
-    "coverage": "Tropical Atlantic 07N-31N, 35W to the Caribbean"
   },
   "level": "OK",
   "headline": "OK: no storm or gale signals | Model forecast unavailable"
