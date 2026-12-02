@@ -1,13 +1,13 @@
 {
-  "fetchedAt": "2026-12-02T13:00:37Z",
+  "fetchedAt": "2026-12-02T14:00:40Z",
   "boat": {
-    "lat": 15.814648,
-    "lon": -42.558718,
-    "fix": "2026-12-02T12:56:30Z"
+    "lat": 15.8082,
+    "lon": -42.681885,
+    "fix": "2026-12-02T13:56:30Z"
   },
   "projection": {
     "courseDeg": 270,
-    "speedKts": 6.4,
+    "speedKts": 6.5,
     "note": "straight line on current course at 24 h average speed"
   },
   "thresholds": {
