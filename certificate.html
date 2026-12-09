@@ -10,7 +10,7 @@
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
   <script src="js/sefi-common.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Pinyon+Script&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,500;1,600&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root { --navy: #14284b; --navy2: #1f3b68; --gold: #a8833a; --gold2: #d9b65e; --paper: #f7f0e0; --ink: #1d2433; }
     body { font-family: 'Inter', sans-serif; background: #090e1a; color: #f8fafc; }
@@ -31,7 +31,7 @@
         radial-gradient(ellipse at 100% 100%, rgba(168,131,58,.18), rgba(168,131,58,0) 45%),
         radial-gradient(ellipse at 0% 0%, rgba(168,131,58,.14), rgba(168,131,58,0) 40%),
         var(--paper);
-      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-family: 'Lora', Georgia, serif;
       box-shadow: 0 20px 60px rgba(0,0,0,.55);
       transform-origin: top left;
     }
@@ -45,27 +45,22 @@
     .globe-col { display: flex; flex-direction: column; align-items: center; justify-content: center; }
     .globe-col svg { width: 90mm; height: 90mm; overflow: visible; }
     @media screen { .port-label { cursor: move; } }
-    .globe-cap { font-family: 'Cinzel', serif; font-size: 3mm; letter-spacing: .5mm; color: var(--navy); text-align: center; margin-top: 2mm; }
-    .globe-cap small { display: block; font-family: 'Cormorant Garamond', serif; font-style: italic; letter-spacing: 0; font-size: 3.6mm; color: #5b5547; margin-top: .6mm; }
-    .text-col { display: flex; flex-direction: column; align-items: center; text-align: center; justify-content: space-between; padding: 2mm 0 0; }
-    .kicker { font-family: 'Cinzel', serif; font-size: 3.4mm; letter-spacing: 1.6mm; color: var(--gold); font-weight: 700; }
-    .title { font-family: 'Cinzel', serif; font-weight: 800; color: var(--navy); font-size: 11.5mm; line-height: 1.02; letter-spacing: .5mm; margin-top: 1mm; }
-    .subtitle { font-family: 'Cinzel', serif; font-size: 4.6mm; letter-spacing: 1.2mm; color: var(--navy2); margin-top: 1.2mm; }
+    .globe-cap { font-family: 'Lora', serif; font-weight: 600; font-size: 3mm; letter-spacing: .5mm; color: var(--navy); text-align: center; margin-top: 2mm; }
+    .globe-cap small { display: block; font-family: 'Lora', serif; font-weight: 400; font-style: italic; letter-spacing: 0; font-size: 3.6mm; color: #5b5547; margin-top: .6mm; }
+    .text-col { display: flex; flex-direction: column; align-items: center; text-align: center; justify-content: center; gap: 5mm; padding: 2mm 0 0; }
+    .kicker { font-family: 'Lora', serif; font-size: 3.2mm; letter-spacing: 1.4mm; color: var(--gold); font-weight: 700; }
+    .title { font-family: 'Playfair Display', serif; font-weight: 800; color: var(--navy); font-size: 12.5mm; line-height: 1.05; letter-spacing: .2mm; margin-top: 1mm; }
+    .subtitle { font-family: 'Lora', serif; font-weight: 600; font-size: 4mm; letter-spacing: 1.1mm; color: var(--navy2); margin-top: 1.2mm; }
     .rule { width: 70%; height: 3mm; margin: 2.5mm auto 0; }
-    .certify { font-style: italic; font-size: 5.2mm; color: #4a4536; margin-top: 2.5mm; }
-    .name { font-family: 'Pinyon Script', cursive; font-size: 15mm; line-height: 1.05; color: var(--navy); margin-top: 1mm; padding: 0 6mm; border-bottom: .35mm solid var(--gold); min-width: 60%; }
-    .body { font-size: 5mm; line-height: 1.38; max-width: 158mm; margin-top: 3mm; color: var(--ink); }
+    .certify { font-style: italic; font-size: 4.6mm; color: #4a4536; margin-top: 2.5mm; }
+    .name { font-family: 'Playfair Display', serif; font-style: italic; font-weight: 600; font-size: 12mm; line-height: 1.15; color: var(--navy); margin-top: 1mm; padding: 0 6mm; border-bottom: .35mm solid var(--gold); min-width: 60%; }
+    .body { font-size: 4.3mm; line-height: 1.5; max-width: 158mm; margin-top: 3mm; color: var(--ink); }
     .body b { font-weight: 700; color: var(--navy); }
     .stats { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; max-width: 160mm; margin-top: 3.5mm; border-top: .3mm solid var(--gold); border-bottom: .3mm solid var(--gold); padding: 2mm 0; }
-    .stat .v { font-family: 'Cinzel', serif; font-weight: 700; font-size: 6.4mm; color: var(--navy); line-height: 1.05; }
-    .stat .k { font-family: 'Cinzel', serif; font-size: 2.6mm; letter-spacing: .8mm; color: var(--gold); margin-top: .8mm; }
+    .stat .v { font-family: 'Playfair Display', serif; font-weight: 700; font-size: 6.4mm; color: var(--navy); line-height: 1.05; }
+    .stat .k { font-family: 'Lora', serif; font-weight: 600; font-size: 2.6mm; letter-spacing: .8mm; color: var(--gold); margin-top: .8mm; }
     .stat + .stat { border-left: .25mm solid rgba(168,131,58,.5); }
-    .motto { font-style: italic; font-size: 4.6mm; color: #5b5547; margin-top: 2.5mm; }
-    .sign-row { display: grid; grid-template-columns: 1fr 30mm 1fr; column-gap: 6mm; align-items: end; width: 100%; max-width: 165mm; margin-top: 2mm; }
-    .sign { text-align: center; }
-    .sign .line { border-top: .3mm solid var(--ink); padding-top: 1mm; font-family: 'Cinzel', serif; font-size: 2.8mm; letter-spacing: .6mm; color: #4a4536; }
-    .sign .who { font-family: 'Pinyon Script', cursive; font-size: 7mm; color: var(--navy); min-height: 8mm; line-height: 1; }
-    .seal { width: 28mm; height: 28mm; margin: 0 auto; }
+    .motto { font-style: italic; font-size: 4.2mm; color: #5b5547; margin-top: 2.5mm; }
 
     @media screen { .cert { margin-bottom: 24px; } }
     @media print {
@@ -197,7 +192,7 @@
           const [dx, dy, anchor] = { above: [0, -top - 5, 'middle'], below: [0, bottom + 13, 'middle'],
             left: [-side, 4 - top / 2 + bottom / 2, 'end'], right: [side, 4 - top / 2 + bottom / 2, 'start'] }[pos] || [0, -top - 5, 'middle'];
           const nx = Number(v[key + 'Dx']) || 0, ny = Number(v[key + 'Dy']) || 0;
-          return `<text class="port-label" data-key="${key}" x="${x + dx + nx}" y="${y + dy + ny}" text-anchor="${anchor}" font-family="Cinzel, serif" font-size="11" font-weight="700" fill="#f7f0e0" stroke="#14284b" stroke-width="3" paint-order="stroke" letter-spacing=".5">${esc(S.shortName(text).toUpperCase())}</text>`;
+          return `<text class="port-label" data-key="${key}" x="${x + dx + nx}" y="${y + dy + ny}" text-anchor="${anchor}" font-family="Lora, serif" font-size="11" font-weight="700" fill="#f7f0e0" stroke="#14284b" stroke-width="3" paint-order="stroke" letter-spacing=".5">${esc(S.shortName(text).toUpperCase())}</text>`;
         };
         return `<svg viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg">
           <defs>
@@ -223,22 +218,6 @@
       // ---------- ornaments ----------
       const corner = `<svg class="corner" viewBox="0 0 64 64"><path d="M4 60 V14 Q4 4 14 4 H60" fill="none" stroke="#a8833a" stroke-width="2"/><path d="M10 60 V18 Q10 10 18 10 H60" fill="none" stroke="#14284b" stroke-width="1.2"/><g transform="translate(20 20)"><path d="M0 -9 L2.2 -2.2 L9 0 L2.2 2.2 L0 9 L-2.2 2.2 L-9 0 L-2.2 -2.2 Z" fill="#a8833a"/><circle r="1.6" fill="#f7f0e0"/></g></svg>`;
       const rule = `<svg class="rule" viewBox="0 0 400 12" preserveAspectRatio="none"><path d="M0 6 H170" stroke="#a8833a" stroke-width="1"/><path d="M230 6 H400" stroke="#a8833a" stroke-width="1"/><path d="M200 0 L206 6 L200 12 L194 6 Z" fill="#14284b"/><circle cx="184" cy="6" r="2" fill="#a8833a"/><circle cx="216" cy="6" r="2" fill="#a8833a"/></svg>`;
-      function seal(year) {
-        const pts = [...Array(16)].map((_, i) => { const a = i * Math.PI / 8, R = i % 4 === 0 ? 34 : i % 2 === 0 ? 24 : 16; return `${50 + R * Math.sin(a)},${50 - R * Math.cos(a)}`; });
-        const star = [];
-        for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, R = i % 4 === 0 ? 33 : i % 2 === 0 ? 22 : 14, b = a + Math.PI / 16, rr = 5;
-          star.push(`${50 + R * Math.sin(a)},${50 - R * Math.cos(a)}`, `${50 + rr * Math.sin(b)},${50 - rr * Math.cos(b)}`); }
-        return `<svg class="seal" viewBox="0 0 100 100">
-          <defs><path id="ring" d="M50 50 m-40 0 a40 40 0 1 1 80 0 a40 40 0 1 1 -80 0"/></defs>
-          <circle cx="50" cy="50" r="48" fill="#14284b"/><circle cx="50" cy="50" r="45" fill="none" stroke="#d9b65e" stroke-width="1"/>
-          <circle cx="50" cy="50" r="35" fill="none" stroke="#d9b65e" stroke-width=".6"/>
-          <text font-family="Cinzel, serif" font-size="7.4" font-weight="700" fill="#d9b65e" letter-spacing="1.1"><textPath href="#ring" startOffset="2%">S/V SEFI · OCEAN CROSSING · ${esc(year)} ·</textPath></text>
-          <polygon points="${star.join(' ')}" fill="#d9b65e"/>
-          <circle cx="50" cy="50" r="3" fill="#14284b" stroke="#d9b65e" stroke-width="1"/>
-          <text x="50" y="23" text-anchor="middle" font-family="Cinzel, serif" font-size="6" font-weight="700" fill="#f7f0e0">N</text>
-        </svg>`;
-      }
-
       // ---------- render ----------
       const fmtLong = iso => iso ? new Date(iso + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '—';
       const fmtShort = iso => iso ? new Date(iso + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : '—';
@@ -284,11 +263,6 @@
                   <div class="stat"><div class="v">${esc(fmtShort(v.dep))} – ${esc(fmtShort(v.arr))}</div><div class="k">PASSAGE ${esc(year)}</div></div>
                 </div>
                 <div class="motto">“${esc(v.motto)}”</div>
-                <div class="sign-row">
-                  <div></div>
-                  ${seal(year)}
-                  <div class="sign"><div class="who" style="font-family:'Cormorant Garamond',serif;font-size:5mm;font-style:italic">${esc(fmtLong(v.arr))}</div><div class="line">DATE OF LANDFALL</div></div>
-                </div>
               </div>
             </div>
           </div></div>`).join('');
