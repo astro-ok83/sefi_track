@@ -44,6 +44,7 @@
     .content { position: absolute; inset: 15mm 17mm 14mm 17mm; display: grid; grid-template-columns: 92mm 1fr; gap: 9mm; }
     .globe-col { display: flex; flex-direction: column; align-items: center; justify-content: center; }
     .globe-col svg { width: 90mm; height: 90mm; overflow: visible; }
+    @media screen { .port-label { cursor: move; } }
     .globe-cap { font-family: 'Cinzel', serif; font-size: 3mm; letter-spacing: .5mm; color: var(--navy); text-align: center; margin-top: 2mm; }
     .globe-cap small { display: block; font-family: 'Cormorant Garamond', serif; font-style: italic; letter-spacing: 0; font-size: 3.6mm; color: #5b5547; margin-top: .6mm; }
     .text-col { display: flex; flex-direction: column; align-items: center; text-align: center; justify-content: space-between; padding: 2mm 0 0; }
@@ -109,6 +110,12 @@
         <label class="block"><span class="lbl">Vessel</span><input id="f-vessel" class="inp"></label>
       </div>
       <label class="block"><span class="lbl">Closing line</span><input id="f-motto" class="inp"></label>
+      <div class="border-t border-slate-800 pt-3 space-y-2">
+        <div class="text-xs font-semibold text-slate-300">Globe markers</div>
+        <div id="marker-rows" class="space-y-2"></div>
+        <p class="text-[11px] text-slate-500">Tip: drag a port name on the globe to fine-tune where it sits. Picking a position again clears the nudge.</p>
+        <input type="hidden" id="f-fromDx"><input type="hidden" id="f-fromDy"><input type="hidden" id="f-toDx"><input type="hidden" id="f-toDy">
+      </div>
       <p class="text-[11px] text-slate-500">Dates, ports and distance come from the tracker; edit any of them. Your edits are kept in this browser. In the print dialog choose <b>A4, Landscape</b> and turn on <b>Background graphics</b>.</p>
     </aside>
 
@@ -119,7 +126,18 @@
     (function () {
       const S = window.Sefi, $ = id => document.getElementById(id), esc = S.esc;
       const STORE = 'sefi-cert';
-      const FIELDS = ['names', 'dep', 'arr', 'from', 'to', 'nm', 'days', 'ocean', 'vessel', 'motto'];
+      const MARKER_FIELDS = ['fromShape', 'fromColor', 'fromLabel', 'fromDx', 'fromDy', 'toShape', 'toColor', 'toLabel', 'toDx', 'toDy'];
+      const MARKER_DEFAULTS = { fromShape: 'dot', fromColor: '#f7f0e0', fromLabel: 'above', fromDx: '0', fromDy: '0',
+                                toShape: 'pin', toColor: '#c0392b', toLabel: 'below', toDx: '0', toDy: '0' };
+      const FIELDS = ['names', 'dep', 'arr', 'from', 'to', 'nm', 'days', 'ocean', 'vessel', 'motto'].concat(MARKER_FIELDS);
+      const SHAPES = Object.entries(S.KINDS).filter(([, k]) => !k.rotate);
+      const LABEL_POS = [['above', 'Above'], ['below', 'Below'], ['left', 'Left'], ['right', 'Right'], ['hidden', 'Hidden']];
+      $('marker-rows').innerHTML = [['from', 'Departure port'], ['to', 'Landfall port']].map(([k, title]) => `
+        <div class="grid grid-cols-[1fr_1fr_44px] gap-2 items-end">
+          <label class="block"><span class="lbl">${title} · shape</span><select id="f-${k}Shape" class="inp">${SHAPES.map(([id, kd]) => `<option value="${id}">${kd.name}</option>`).join('')}</select></label>
+          <label class="block"><span class="lbl">Name position</span><select id="f-${k}Label" class="inp">${LABEL_POS.map(([id, n]) => `<option value="${id}">${n}</option>`).join('')}</select></label>
+          <label class="block"><span class="lbl">Colour</span><input id="f-${k}Color" type="color" class="inp" style="padding:2px;height:31px"></label>
+        </div>`).join('');
       let dests = null, track = [], pos = null, world = null, auto = {};
 
       // ---------- defaults from the tracker ----------
@@ -154,7 +172,7 @@
       function values() { const v = {}; FIELDS.forEach(f => { v[f] = $('f-' + f).value; }); return v; }
 
       // ---------- globe ----------
-      function globeSvg(route, start, end, fromName, toName) {
+      function globeSvg(route, start, end, fromName, toName, v) {
         const size = 340, r = size / 2 - 8;
         const lons = route.map(p => p[1]), lats = route.map(p => p[0]);
         const cLon = (Math.min(...lons) + Math.max(...lons)) / 2, cLat = (Math.min(...lats) + Math.max(...lats)) / 2;
@@ -166,7 +184,21 @@
         const grat = path(d3.geoGraticule().step([15, 15])());
         const pt = ll => proj([ll[1], ll[0]]);
         const [sx, sy] = pt(start), [ex, ey] = pt(end);
-        const label = (x, y, text, anchor, dy) => `<text x="${x}" y="${y + dy}" text-anchor="${anchor}" font-family="Cinzel, serif" font-size="11" font-weight="700" fill="#f7f0e0" stroke="#14284b" stroke-width="3" paint-order="stroke" letter-spacing=".5">${esc(S.shortName(text).toUpperCase())}</text>`;
+        const MS = 18;   // marker size on the 340-unit globe
+        const marker = (x, y, shape, color) => {
+          const k = S.KINDS[shape] || S.KINDS.dot, sc = MS / 32;
+          return `<g transform="translate(${x - k.anchor[0] * sc} ${y - k.anchor[1] * sc}) scale(${sc})" style="filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.6))">${k.svg(color)}</g>`;
+        };
+        const label = (x, y, text, key) => {
+          const pos = v[key + 'Label'];
+          if (pos === 'hidden' || !text) return '';
+          const k = S.KINDS[v[key + 'Shape']] || S.KINDS.dot, sc = MS / 32;
+          const top = k.anchor[1] * sc, bottom = (32 - k.anchor[1]) * sc, side = MS / 2 + 4;
+          const [dx, dy, anchor] = { above: [0, -top - 5, 'middle'], below: [0, bottom + 13, 'middle'],
+            left: [-side, 4 - top / 2 + bottom / 2, 'end'], right: [side, 4 - top / 2 + bottom / 2, 'start'] }[pos] || [0, -top - 5, 'middle'];
+          const nx = Number(v[key + 'Dx']) || 0, ny = Number(v[key + 'Dy']) || 0;
+          return `<text class="port-label" data-key="${key}" x="${x + dx + nx}" y="${y + dy + ny}" text-anchor="${anchor}" font-family="Cinzel, serif" font-size="11" font-weight="700" fill="#f7f0e0" stroke="#14284b" stroke-width="3" paint-order="stroke" letter-spacing=".5">${esc(S.shortName(text).toUpperCase())}</text>`;
+        };
         return `<svg viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <radialGradient id="ocean" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#3c6aa6"/><stop offset=".65" stop-color="#1f3b68"/><stop offset="1" stop-color="#10213f"/></radialGradient>
@@ -180,11 +212,11 @@
           <path d="${land}" fill="#e6d7b0" stroke="#a8833a" stroke-width=".5"/>
           <path d="${path(line)}" fill="none" stroke="#f3cf6b" stroke-width="5" stroke-opacity=".55" filter="url(#glow)"/>
           <path d="${path(line)}" fill="none" stroke="#f7d774" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="${sx}" cy="${sy}" r="4.5" fill="#f7f0e0" stroke="#14284b" stroke-width="2"/>
-          <circle cx="${ex}" cy="${ey}" r="5.5" fill="#c0392b" stroke="#f7f0e0" stroke-width="2"/>
-          ${label(sx, sy, fromName, 'middle', -10)}
-          ${label(ex, ey, toName, 'middle', 19)}
-          <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="url(#shine)"/>
+          ${marker(sx, sy, v.fromShape, v.fromColor)}
+          ${marker(ex, ey, v.toShape, v.toColor)}
+          ${label(sx, sy, fromName, 'from')}
+          ${label(ex, ey, toName, 'to')}
+          <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="url(#shine)" pointer-events="none"/>
         </svg>`;
       }
 
@@ -217,7 +249,7 @@
           .map(s => { const m = s.split(/\s+[–—-]\s+/); return { name: m[0], role: (m[1] || '').trim() }; });
         if (!people.length) people.push({ name: 'Full Name', role: '', placeholder: true });
         const year = (v.arr || v.dep || '').slice(0, 4);
-        const globe = auto.route && auto.route.length > 1 ? globeSvg(auto.route, auto.start, auto.end, v.from, v.to) : '';
+        const globe = auto.route && auto.route.length > 1 ? globeSvg(auto.route, auto.start, auto.end, v.from, v.to, v) : '';
         const nm = Number(v.nm) || 0, days = Number(v.days) || 0;
         $('sheets').innerHTML = people.map(p => `
           <div class="sheet-wrap"><div class="cert">
@@ -284,19 +316,48 @@
         dests = d; track = Array.isArray(t) ? t : []; pos = p; world = w;
         auto = fromTracker();
         const saved = load();
-        fill(auto.values);
+        fill(auto.values); fill(MARKER_DEFAULTS);
         // keep the user's edits, but let tracker values refresh fields they never touched
         const edited = saved._edited || {};
         FIELDS.forEach(f => { if (edited[f] && saved[f] !== undefined) $('f-' + f).value = saved[f]; });
         arrivalNote();
         render();
         let touched = edited;
+        const save = () => store(Object.assign(values(), { _edited: touched }));
         FIELDS.forEach(f => $('f-' + f).addEventListener('input', () => {
-          touched[f] = true; render(); store(Object.assign(values(), { _edited: touched }));
+          touched[f] = true;
+          if (/Label$/.test(f)) { const k = f.slice(0, -5); $('f-' + k + 'Dx').value = 0; $('f-' + k + 'Dy').value = 0; touched[k + 'Dx'] = touched[k + 'Dy'] = true; }
+          render(); save();
         }));
+        // Drag a port name on any globe to nudge it (saved as an offset in globe units).
+        let drag = null;
+        const svgPt = (svg, e) => { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); };
+        $('sheets').addEventListener('pointerdown', e => {
+          const t = e.target.closest('.port-label'); if (!t) return;
+          e.preventDefault();
+          const svg = t.ownerSVGElement, key = t.dataset.key, p0 = svgPt(svg, e);
+          drag = { t, svg, key, p0, x0: +t.getAttribute('x'), y0: +t.getAttribute('y'), dx0: Number($('f-' + key + 'Dx').value) || 0, dy0: Number($('f-' + key + 'Dy').value) || 0 };
+          t.setPointerCapture(e.pointerId);
+        });
+        $('sheets').addEventListener('pointermove', e => {
+          if (!drag) return;
+          const p = svgPt(drag.svg, e), mx = p.x - drag.p0.x, my = p.y - drag.p0.y;
+          drag.t.setAttribute('x', drag.x0 + mx); drag.t.setAttribute('y', drag.y0 + my);
+          drag.mx = mx; drag.my = my;
+        });
+        const endDrag = () => {
+          if (!drag) return;
+          const d = drag; drag = null;
+          if (d.mx == null) return;
+          $('f-' + d.key + 'Dx').value = Math.round(d.dx0 + d.mx); $('f-' + d.key + 'Dy').value = Math.round(d.dy0 + d.my);
+          touched[d.key + 'Dx'] = touched[d.key + 'Dy'] = true;
+          render(); save();
+        };
+        $('sheets').addEventListener('pointerup', endDrag);
+        $('sheets').addEventListener('pointercancel', endDrag);
         $('btn-reset').addEventListener('click', () => {
           const names = $('f-names').value;
-          touched = { names: true };
+          touched = Object.fromEntries(['names'].concat(MARKER_FIELDS.filter(f => touched[f])).map(f => [f, true]));
           fill(auto.values); $('f-names').value = names;
           render(); store(Object.assign(values(), { _edited: touched }));
         });
