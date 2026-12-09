@@ -13,6 +13,11 @@ serves the updated site. The open page re-checks every 5 minutes.
 3. **Settings → Pages → Deploy from a branch → `main` / `(root)`** → Save.
 4. **Actions** tab → enable workflows if asked → *Update Sefi Position Every 20 Min* → **Run workflow**.
 
+## Position log
+Every Garmin point is also kept forever in `data/log/YYYY-MM.csv` (one file per month, never trimmed, starting
+1 Oct 2026). `data/track.json` keeps only the newest 3,000 points for the map. Column guide:
+[data/log/README.md](data/log/README.md).
+
 ## Status shown on the site
 - **TRACKING · NO SOS** — fresh Garmin fix, no emergency flag.
 - **NO FIX FOR X H** — no new Garmin point for over 4 h (tracker off, battery, or just a long interval).
