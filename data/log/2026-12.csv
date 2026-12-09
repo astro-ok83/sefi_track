@@ -1213,3 +1213,8 @@ timestamp_utc,lat,lon,speed_kts,course_deg,course,valid_fix,emergency,event,text
 2026-12-09T09:46:30Z,14.416423,-60.406995,7.1,270,W,true,false,Tracking message received.,
 2026-12-09T09:56:30Z,14.415146,-60.426843,5.5,270,W,true,false,Tracking message received.,
 2026-12-09T10:06:30Z,14.413408,-60.447485,6.6,270,W,true,false,Tracking message received.,
+2026-12-09T10:16:30Z,14.412163,-60.467463,7.7,270,W,true,false,Tracking message received.,
+2026-12-09T10:26:30Z,14.411198,-60.487418,7.1,270,W,true,false,Tracking message received.,
+2026-12-09T10:36:30Z,14.409846,-60.507975,5.5,270,W,true,false,Tracking message received.,
+2026-12-09T10:46:30Z,14.40857,-60.528466,6.6,248,WSW,true,false,Tracking message received.,
+2026-12-09T10:56:30Z,14.40726,-60.548165,7.1,270,W,true,false,Tracking message received.,
