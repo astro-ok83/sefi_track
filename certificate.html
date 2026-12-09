@@ -60,7 +60,7 @@
     .stat .k { font-family: 'Cinzel', serif; font-size: 2.6mm; letter-spacing: .8mm; color: var(--gold); margin-top: .8mm; }
     .stat + .stat { border-left: .25mm solid rgba(168,131,58,.5); }
     .motto { font-style: italic; font-size: 4.6mm; color: #5b5547; margin-top: 2.5mm; }
-    .sign-row { display: grid; grid-template-columns: 1fr 30mm 1fr; align-items: end; width: 100%; max-width: 165mm; margin-top: 2mm; }
+    .sign-row { display: grid; grid-template-columns: 1fr 30mm 1fr; column-gap: 6mm; align-items: end; width: 100%; max-width: 165mm; margin-top: 2mm; }
     .sign { text-align: center; }
     .sign .line { border-top: .3mm solid var(--ink); padding-top: 1mm; font-family: 'Cinzel', serif; font-size: 2.8mm; letter-spacing: .6mm; color: #4a4536; }
     .sign .who { font-family: 'Pinyon Script', cursive; font-size: 7mm; color: var(--navy); min-height: 8mm; line-height: 1; }
@@ -253,7 +253,7 @@
                 </div>
                 <div class="motto">“${esc(v.motto)}”</div>
                 <div class="sign-row">
-                  <div class="sign"><div class="who"></div><div class="line">SKIPPER</div></div>
+                  <div></div>
                   ${seal(year)}
                   <div class="sign"><div class="who" style="font-family:'Cormorant Garamond',serif;font-size:5mm;font-style:italic">${esc(fmtLong(v.arr))}</div><div class="line">DATE OF LANDFALL</div></div>
                 </div>
