@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>S/V Sefi — Crossing Certificate</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+  <script src="js/sefi-common.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Pinyon+Script&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --navy: #14284b; --navy2: #1f3b68; --gold: #a8833a; --gold2: #d9b65e; --paper: #f7f0e0; --ink: #1d2433; }
+    body { font-family: 'Inter', sans-serif; background: #090e1a; color: #f8fafc; }
+    .inp { width: 100%; padding: 6px 9px; border-radius: 8px; background: #1e293b; border: 1px solid #334155; color: #fff; font-size: 13px; }
+    .inp:focus { outline: none; border-color: #0ea5e9; }
+    .lbl { display: block; font-size: 11px; color: #94a3b8; margin-bottom: 3px; }
+    .btn { padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
+    .btn:hover { background: #334155; }
+    .btn-primary { background: #d9b65e; color: #1c1917; border-color: #d9b65e; }
+    .btn-primary:hover { background: #e7c873; }
+
+    /* ---------- the certificate: A4 landscape ---------- */
+    .sheet-wrap { position: relative; }
+    .cert {
+      width: 297mm; height: 210mm; position: relative; overflow: hidden; color: var(--ink);
+      background:
+        radial-gradient(ellipse at 50% 45%, rgba(255,255,255,.55), rgba(255,255,255,0) 60%),
+        radial-gradient(ellipse at 100% 100%, rgba(168,131,58,.18), rgba(168,131,58,0) 45%),
+        radial-gradient(ellipse at 0% 0%, rgba(168,131,58,.14), rgba(168,131,58,0) 40%),
+        var(--paper);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      box-shadow: 0 20px 60px rgba(0,0,0,.55);
+      transform-origin: top left;
+    }
+    .frame-outer { position: absolute; inset: 7mm; border: 2.2mm solid var(--navy); }
+    .frame-gold  { position: absolute; inset: 10.5mm; border: .5mm solid var(--gold); }
+    .frame-inner { position: absolute; inset: 12mm; border: .25mm solid var(--gold); }
+    .corner { position: absolute; width: 16mm; height: 16mm; }
+    .corner.tl { top: 8.5mm; left: 8.5mm; } .corner.tr { top: 8.5mm; right: 8.5mm; transform: scaleX(-1); }
+    .corner.bl { bottom: 8.5mm; left: 8.5mm; transform: scaleY(-1); } .corner.br { bottom: 8.5mm; right: 8.5mm; transform: scale(-1); }
+    .content { position: absolute; inset: 15mm 17mm 14mm 17mm; display: grid; grid-template-columns: 92mm 1fr; gap: 9mm; }
+    .globe-col { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .globe-col svg { width: 90mm; height: 90mm; overflow: visible; }
+    .globe-cap { font-family: 'Cinzel', serif; font-size: 3mm; letter-spacing: .5mm; color: var(--navy); text-align: center; margin-top: 2mm; }
+    .globe-cap small { display: block; font-family: 'Cormorant Garamond', serif; font-style: italic; letter-spacing: 0; font-size: 3.6mm; color: #5b5547; margin-top: .6mm; }
+    .text-col { display: flex; flex-direction: column; align-items: center; text-align: center; justify-content: space-between; padding: 2mm 0 0; }
+    .kicker { font-family: 'Cinzel', serif; font-size: 3.4mm; letter-spacing: 1.6mm; color: var(--gold); font-weight: 700; }
+    .title { font-family: 'Cinzel', serif; font-weight: 800; color: var(--navy); font-size: 11.5mm; line-height: 1.02; letter-spacing: .5mm; margin-top: 1mm; }
+    .subtitle { font-family: 'Cinzel', serif; font-size: 4.6mm; letter-spacing: 1.2mm; color: var(--navy2); margin-top: 1.2mm; }
+    .rule { width: 70%; height: 3mm; margin: 2.5mm auto 0; }
+    .certify { font-style: italic; font-size: 5.2mm; color: #4a4536; margin-top: 2.5mm; }
+    .name { font-family: 'Pinyon Script', cursive; font-size: 15mm; line-height: 1.05; color: var(--navy); margin-top: 1mm; padding: 0 6mm; border-bottom: .35mm solid var(--gold); min-width: 60%; }
+    .body { font-size: 5mm; line-height: 1.38; max-width: 158mm; margin-top: 3mm; color: var(--ink); }
+    .body b { font-weight: 700; color: var(--navy); }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; max-width: 160mm; margin-top: 3.5mm; border-top: .3mm solid var(--gold); border-bottom: .3mm solid var(--gold); padding: 2mm 0; }
+    .stat .v { font-family: 'Cinzel', serif; font-weight: 700; font-size: 6.4mm; color: var(--navy); line-height: 1.05; }
+    .stat .k { font-family: 'Cinzel', serif; font-size: 2.6mm; letter-spacing: .8mm; color: var(--gold); margin-top: .8mm; }
+    .stat + .stat { border-left: .25mm solid rgba(168,131,58,.5); }
+    .motto { font-style: italic; font-size: 4.6mm; color: #5b5547; margin-top: 2.5mm; }
+    .sign-row { display: grid; grid-template-columns: 1fr 30mm 1fr; align-items: end; width: 100%; max-width: 165mm; margin-top: 2mm; }
+    .sign { text-align: center; }
+    .sign .line { border-top: .3mm solid var(--ink); padding-top: 1mm; font-family: 'Cinzel', serif; font-size: 2.8mm; letter-spacing: .6mm; color: #4a4536; }
+    .sign .who { font-family: 'Pinyon Script', cursive; font-size: 7mm; color: var(--navy); min-height: 8mm; line-height: 1; }
+    .seal { width: 28mm; height: 28mm; margin: 0 auto; }
+
+    @media screen { .cert { margin-bottom: 24px; } }
+    @media print {
+      @page { size: A4 landscape; margin: 0; }
+      html, body { background: #fff !important; }
+      .no-print { display: none !important; }
+      main { display: block !important; padding: 0 !important; }
+      .sheet-wrap { width: auto !important; height: auto !important; }
+      .cert { transform: none !important; box-shadow: none; margin: 0; page-break-after: always; break-after: page; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .cert:last-child { page-break-after: auto; break-after: auto; }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <header class="no-print border-b border-slate-800 bg-slate-950">
+    <div class="max-w-[1500px] mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3"><a href="admin.html" class="text-slate-400 hover:text-white text-sm">← Admin</a><span class="font-extrabold tracking-tight">Crossing Certificate</span></div>
+      <div class="flex gap-2"><button id="btn-reset" class="btn">Reset from tracker</button><button id="btn-print" class="btn btn-primary">Print / Save as PDF</button></div>
+    </div>
+  </header>
+
+  <main class="max-w-[1500px] mx-auto px-4 py-4 grid gap-5 lg:grid-cols-[330px_minmax(0,1fr)]">
+    <aside class="no-print bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-3 text-sm self-start lg:sticky lg:top-4">
+      <label class="block"><span class="lbl">Names on board, one per line (optional role after a dash)</span>
+        <textarea id="f-names" class="inp" rows="5" placeholder="Full Name&#10;Another Name – Watch Leader"></textarea></label>
+      <p class="text-[11px] text-slate-500 -mt-2">One certificate per name. Role defaults to "crew".</p>
+      <div class="grid grid-cols-2 gap-2">
+        <label class="block"><span class="lbl">Departed</span><input id="f-dep" type="date" class="inp"></label>
+        <label class="block"><span class="lbl">Landfall</span><input id="f-arr" type="date" class="inp"></label>
+      </div>
+      <div id="arr-note" class="text-[11px] text-amber-300 -mt-1 hidden"></div>
+      <div class="grid grid-cols-2 gap-2">
+        <label class="block"><span class="lbl">From</span><input id="f-from" class="inp"></label>
+        <label class="block"><span class="lbl">To</span><input id="f-to" class="inp"></label>
+      </div>
+      <div class="grid grid-cols-3 gap-2">
+        <label class="block col-span-1"><span class="lbl">Nautical miles</span><input id="f-nm" type="number" class="inp"></label>
+        <label class="block col-span-1"><span class="lbl">Days at sea</span><input id="f-days" type="number" class="inp"></label>
+        <label class="block col-span-1"><span class="lbl">Ocean</span><input id="f-ocean" class="inp"></label>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <label class="block"><span class="lbl">Vessel</span><input id="f-vessel" class="inp"></label>
+        <label class="block"><span class="lbl">Skipper (signs)</span><input id="f-skipper" class="inp" placeholder="Skipper's name"></label>
+      </div>
+      <label class="block"><span class="lbl">Closing line</span><input id="f-motto" class="inp"></label>
+      <p class="text-[11px] text-slate-500">Dates, ports and distance come from the tracker; edit any of them. Your edits are kept in this browser. In the print dialog choose <b>A4, Landscape</b> and turn on <b>Background graphics</b>.</p>
+    </aside>
+
+    <section id="sheets" class="min-w-0"></section>
+  </main>
+
+  <script>
+    (function () {
+      const S = window.Sefi, $ = id => document.getElementById(id), esc = S.esc;
+      const STORE = 'sefi-cert';
+      const FIELDS = ['names', 'dep', 'arr', 'from', 'to', 'nm', 'days', 'ocean', 'vessel', 'skipper', 'motto'];
+      let dests = null, track = [], pos = null, world = null, auto = {};
+
+      // ---------- defaults from the tracker ----------
+      const dayIso = ms => new Date(ms).toISOString().slice(0, 10);
+      function fromTracker() {
+        const hist = (dests && dests.history) || [];
+        const leg = hist.filter(h => h.reached !== false && h.leftAt).slice(-1)[0];
+        const cur = dests && dests.current;
+        const depMs = leg ? new Date(leg.leftAt).getTime() : (track[0] ? new Date(track[0].t).getTime() : Date.now());
+        // Landfall: first fix within 3 nm of the destination after departure; else the latest fix.
+        let arrMs = null;
+        const pts = track.map(p => ({ ll: [p.lat, p.lon], ms: new Date(p.t).getTime() })).filter(p => p.ms >= depMs - 3.6e6).sort((a, b) => a.ms - b.ms);
+        if (cur) { const hit = pts.find(p => S.haversineNm(p.ll, [cur.lat, cur.lon]) < 3); if (hit) arrMs = hit.ms; }
+        const arrived = arrMs != null;
+        if (!arrived) arrMs = pts.length ? pts[pts.length - 1].ms : Date.now();
+        const leg_pts = pts.filter(p => p.ms <= arrMs).map(p => p.ll);
+        const nm = S.pathNm(leg_pts) + (arrived || !cur ? 0 : S.haversineNm(leg_pts[leg_pts.length - 1] || [0, 0], [cur.lat, cur.lon]));
+        return {
+          values: {
+            dep: dayIso(depMs), arr: dayIso(arrMs),
+            from: leg ? leg.name : '', to: cur ? cur.name : '',
+            nm: Math.round(nm), days: Math.max(1, Math.round((arrMs - depMs) / 864e5)),
+            ocean: 'Atlantic Ocean', vessel: 'Sefi', skipper: '', motto: 'Fair winds and following seas', names: '',
+          },
+          arrived, depMs, arrMs,
+          route: leg_pts.concat(arrived || !cur ? [] : [[cur.lat, cur.lon]]),
+          start: leg ? [leg.lat, leg.lon] : leg_pts[0], end: cur ? [cur.lat, cur.lon] : leg_pts[leg_pts.length - 1],
+        };
+      }
+      function load() { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } }
+      function store(v) { try { localStorage.setItem(STORE, JSON.stringify(v)); } catch (e) {} }
+      function values() { const v = {}; FIELDS.forEach(f => { v[f] = $('f-' + f).value; }); return v; }
+
+      // ---------- globe ----------
+      function globeSvg(route, start, end, fromName, toName) {
+        const size = 340, r = size / 2 - 8;
+        const lons = route.map(p => p[1]), lats = route.map(p => p[0]);
+        const cLon = (Math.min(...lons) + Math.max(...lons)) / 2, cLat = (Math.min(...lats) + Math.max(...lats)) / 2;
+        const proj = d3.geoOrthographic().scale(r).translate([size / 2, size / 2]).rotate([-cLon, -cLat + 8, 0]).clipAngle(90);
+        const path = d3.geoPath(proj);
+        const step = Math.max(1, Math.ceil(route.length / 500));
+        const line = { type: 'LineString', coordinates: route.filter((_, i) => i % step === 0 || i === route.length - 1).map(p => [p[1], p[0]]) };
+        const land = world ? path(topojson.feature(world, world.objects.land)) : '';
+        const grat = path(d3.geoGraticule().step([15, 15])());
+        const pt = ll => proj([ll[1], ll[0]]);
+        const [sx, sy] = pt(start), [ex, ey] = pt(end);
+        const label = (x, y, text, anchor, dy) => `<text x="${x}" y="${y + dy}" text-anchor="${anchor}" font-family="Cinzel, serif" font-size="11" font-weight="700" fill="#f7f0e0" stroke="#14284b" stroke-width="3" paint-order="stroke" letter-spacing=".5">${esc(S.shortName(text).toUpperCase())}</text>`;
+        return `<svg viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="ocean" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#3c6aa6"/><stop offset=".65" stop-color="#1f3b68"/><stop offset="1" stop-color="#10213f"/></radialGradient>
+            <radialGradient id="shine" cx="35%" cy="28%" r="45%"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+            <filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter>
+          </defs>
+          <circle cx="${size / 2}" cy="${size / 2}" r="${r + 5}" fill="none" stroke="#a8833a" stroke-width="1.2"/>
+          <circle cx="${size / 2}" cy="${size / 2}" r="${r + 2}" fill="none" stroke="#14284b" stroke-width="2"/>
+          <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="url(#ocean)"/>
+          <path d="${grat}" fill="none" stroke="#9fb7d8" stroke-opacity=".25" stroke-width=".6"/>
+          <path d="${land}" fill="#e6d7b0" stroke="#a8833a" stroke-width=".5"/>
+          <path d="${path(line)}" fill="none" stroke="#f3cf6b" stroke-width="5" stroke-opacity=".55" filter="url(#glow)"/>
+          <path d="${path(line)}" fill="none" stroke="#f7d774" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="${sx}" cy="${sy}" r="4.5" fill="#f7f0e0" stroke="#14284b" stroke-width="2"/>
+          <circle cx="${ex}" cy="${ey}" r="5.5" fill="#c0392b" stroke="#f7f0e0" stroke-width="2"/>
+          ${label(sx, sy, fromName, 'middle', -10)}
+          ${label(ex, ey, toName, 'middle', 19)}
+          <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="url(#shine)"/>
+        </svg>`;
+      }
+
+      // ---------- ornaments ----------
+      const corner = `<svg class="corner" viewBox="0 0 64 64"><path d="M4 60 V14 Q4 4 14 4 H60" fill="none" stroke="#a8833a" stroke-width="2"/><path d="M10 60 V18 Q10 10 18 10 H60" fill="none" stroke="#14284b" stroke-width="1.2"/><g transform="translate(20 20)"><path d="M0 -9 L2.2 -2.2 L9 0 L2.2 2.2 L0 9 L-2.2 2.2 L-9 0 L-2.2 -2.2 Z" fill="#a8833a"/><circle r="1.6" fill="#f7f0e0"/></g></svg>`;
+      const rule = `<svg class="rule" viewBox="0 0 400 12" preserveAspectRatio="none"><path d="M0 6 H170" stroke="#a8833a" stroke-width="1"/><path d="M230 6 H400" stroke="#a8833a" stroke-width="1"/><path d="M200 0 L206 6 L200 12 L194 6 Z" fill="#14284b"/><circle cx="184" cy="6" r="2" fill="#a8833a"/><circle cx="216" cy="6" r="2" fill="#a8833a"/></svg>`;
+      function seal(year) {
+        const pts = [...Array(16)].map((_, i) => { const a = i * Math.PI / 8, R = i % 4 === 0 ? 34 : i % 2 === 0 ? 24 : 16; return `${50 + R * Math.sin(a)},${50 - R * Math.cos(a)}`; });
+        const star = [];
+        for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, R = i % 4 === 0 ? 33 : i % 2 === 0 ? 22 : 14, b = a + Math.PI / 16, rr = 5;
+          star.push(`${50 + R * Math.sin(a)},${50 - R * Math.cos(a)}`, `${50 + rr * Math.sin(b)},${50 - rr * Math.cos(b)}`); }
+        return `<svg class="seal" viewBox="0 0 100 100">
+          <defs><path id="ring" d="M50 50 m-40 0 a40 40 0 1 1 80 0 a40 40 0 1 1 -80 0"/></defs>
+          <circle cx="50" cy="50" r="48" fill="#14284b"/><circle cx="50" cy="50" r="45" fill="none" stroke="#d9b65e" stroke-width="1"/>
+          <circle cx="50" cy="50" r="35" fill="none" stroke="#d9b65e" stroke-width=".6"/>
+          <text font-family="Cinzel, serif" font-size="7.4" font-weight="700" fill="#d9b65e" letter-spacing="1.1"><textPath href="#ring" startOffset="2%">S/V SEFI · OCEAN CROSSING · ${esc(year)} ·</textPath></text>
+          <polygon points="${star.join(' ')}" fill="#d9b65e"/>
+          <circle cx="50" cy="50" r="3" fill="#14284b" stroke="#d9b65e" stroke-width="1"/>
+          <text x="50" y="23" text-anchor="middle" font-family="Cinzel, serif" font-size="6" font-weight="700" fill="#f7f0e0">N</text>
+        </svg>`;
+      }
+
+      // ---------- render ----------
+      const fmtLong = iso => iso ? new Date(iso + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '—';
+      const fmtShort = iso => iso ? new Date(iso + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : '—';
+      function article(word) { return /^[aeiou]/i.test(word) ? 'an' : 'a'; }
+      function render() {
+        const v = values();
+        const people = v.names.split('\n').map(s => s.trim()).filter(Boolean)
+          .map(s => { const m = s.split(/\s+[–—-]\s+/); return { name: m[0], role: (m[1] || 'crew').trim() }; });
+        if (!people.length) people.push({ name: 'Full Name', role: 'crew', placeholder: true });
+        const year = (v.arr || v.dep || '').slice(0, 4);
+        const globe = auto.route && auto.route.length > 1 ? globeSvg(auto.route, auto.start, auto.end, v.from, v.to) : '';
+        const nm = Number(v.nm) || 0, days = Number(v.days) || 0;
+        $('sheets').innerHTML = people.map(p => `
+          <div class="sheet-wrap"><div class="cert">
+            <div class="frame-outer"></div><div class="frame-gold"></div><div class="frame-inner"></div>
+            ${corner.replace('class="corner"', 'class="corner tl"')}${corner.replace('class="corner"', 'class="corner tr"')}
+            ${corner.replace('class="corner"', 'class="corner bl"')}${corner.replace('class="corner"', 'class="corner br"')}
+            <div class="content">
+              <div class="globe-col">
+                ${globe}
+                <div class="globe-cap">${esc(v.from ? S.shortName(v.from) : '')} → ${esc(v.to ? S.shortName(v.to) : '')}<small>The track of S/V ${esc(v.vessel)} as logged by satellite</small></div>
+              </div>
+              <div class="text-col">
+                <div>
+                  <div class="kicker">S/V ${esc(v.vessel).toUpperCase()} · ${esc(year)}</div>
+                  <div class="title">Certificate of<br>Ocean Crossing</div>
+                  <div class="subtitle">${esc(v.ocean).toUpperCase()} · UNDER SAIL</div>
+                  ${rule}
+                  <div class="certify">Be it known to all who sail the seas that</div>
+                  <div class="name" style="${p.placeholder ? 'opacity:.35' : ''}">${esc(p.name)}</div>
+                  <div class="body">
+                    sailed as ${article(p.role)} <b>${esc(p.role)}</b> aboard the sailing yacht <b>${esc(v.vessel)}</b>
+                    and completed a crossing of the <b>${esc(v.ocean)}</b> under sail,
+                    departing <b>${esc(v.from)}</b> on ${esc(fmtLong(v.dep))}
+                    and making landfall at <b>${esc(v.to)}</b> on ${esc(fmtLong(v.arr))},
+                    having kept watch through ${esc(days)} days and nights at sea
+                    and sailed ${esc(nm.toLocaleString('en-GB'))} nautical miles of open ocean.
+                  </div>
+                </div>
+                <div class="stats">
+                  <div class="stat"><div class="v">${esc(nm.toLocaleString('en-GB'))}</div><div class="k">NAUTICAL MILES</div></div>
+                  <div class="stat"><div class="v">${esc(days)}</div><div class="k">DAYS AT SEA</div></div>
+                  <div class="stat"><div class="v">${esc(fmtShort(v.dep))} – ${esc(fmtShort(v.arr))}</div><div class="k">PASSAGE ${esc(year)}</div></div>
+                </div>
+                <div class="motto">“${esc(v.motto)}”</div>
+                <div class="sign-row">
+                  <div class="sign"><div class="who">${esc(v.skipper)}</div><div class="line">SKIPPER</div></div>
+                  ${seal(year)}
+                  <div class="sign"><div class="who" style="font-family:'Cormorant Garamond',serif;font-size:5mm;font-style:italic">${esc(fmtLong(v.arr))}</div><div class="line">DATE OF LANDFALL</div></div>
+                </div>
+              </div>
+            </div>
+          </div></div>`).join('');
+        fit();
+      }
+      // Scale the 297 mm sheets to the available width on screen.
+      function fit() {
+        const box = $('sheets'), w = box.clientWidth;
+        box.querySelectorAll('.sheet-wrap').forEach(wrap => {
+          const cert = wrap.firstElementChild, k = Math.min(1, w / cert.offsetWidth);
+          cert.style.transform = `scale(${k})`;
+          wrap.style.width = `${cert.offsetWidth * k}px`; wrap.style.height = `${cert.offsetHeight * k + 24}px`;
+        });
+      }
+      function fill(v) { FIELDS.forEach(f => { if (v[f] !== undefined) $('f-' + f).value = v[f]; }); }
+      function arrivalNote() {
+        const n = $('arr-note');
+        n.classList.toggle('hidden', auto.arrived !== false);
+        n.textContent = 'Sefi has not reached the destination yet: landfall shows the latest fix. It fills in by itself once she arrives (unless you edited it).';
+      }
+
+      async function init() {
+        const [d, t, p, w] = await Promise.all([S.loadPublic('data/destinations.json'), S.loadPublic('data/track.json'), S.loadPublic('data/position.json'),
+          fetch('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/land-110m.json').then(r => r.json()).catch(() => null)]);
+        dests = d; track = Array.isArray(t) ? t : []; pos = p; world = w;
+        auto = fromTracker();
+        const saved = load();
+        fill(auto.values);
+        // keep the user's edits, but let tracker values refresh fields they never touched
+        const edited = saved._edited || {};
+        FIELDS.forEach(f => { if (edited[f] && saved[f] !== undefined) $('f-' + f).value = saved[f]; });
+        arrivalNote();
+        render();
+        let touched = edited;
+        FIELDS.forEach(f => $('f-' + f).addEventListener('input', () => {
+          touched[f] = true; render(); store(Object.assign(values(), { _edited: touched }));
+        }));
+        $('btn-reset').addEventListener('click', () => {
+          const names = $('f-names').value, skipper = $('f-skipper').value;
+          touched = { names: true, skipper: true };
+          fill(auto.values); $('f-names').value = names; $('f-skipper').value = skipper;
+          render(); store(Object.assign(values(), { _edited: touched }));
+        });
+        $('btn-print').addEventListener('click', () => window.print());
+        window.addEventListener('resize', fit);
+        window.addEventListener('beforeprint', () => document.querySelectorAll('.cert').forEach(c => { c.style.transform = 'none'; }));
+        window.addEventListener('afterprint', fit);
+      }
+      init();
+    })();
+  </script>
+</body>
+</html>
