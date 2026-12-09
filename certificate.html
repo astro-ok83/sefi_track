@@ -90,7 +90,7 @@
     <aside class="no-print bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-3 text-sm self-start lg:sticky lg:top-4">
       <label class="block"><span class="lbl">Names on board, one per line (optional role after a dash)</span>
         <textarea id="f-names" class="inp" rows="5" placeholder="Full Name&#10;Another Name – Watch Leader"></textarea></label>
-      <p class="text-[11px] text-slate-500 -mt-2">One certificate per name. Role defaults to "crew".</p>
+      <p class="text-[11px] text-slate-500 -mt-2">One certificate per name. With no role it reads "sailed aboard…".</p>
       <div class="grid grid-cols-2 gap-2">
         <label class="block"><span class="lbl">Departed</span><input id="f-dep" type="date" class="inp"></label>
         <label class="block"><span class="lbl">Landfall</span><input id="f-arr" type="date" class="inp"></label>
@@ -107,7 +107,6 @@
       </div>
       <div class="grid grid-cols-2 gap-2">
         <label class="block"><span class="lbl">Vessel</span><input id="f-vessel" class="inp"></label>
-        <label class="block"><span class="lbl">Skipper (signs)</span><input id="f-skipper" class="inp" placeholder="Skipper's name"></label>
       </div>
       <label class="block"><span class="lbl">Closing line</span><input id="f-motto" class="inp"></label>
       <p class="text-[11px] text-slate-500">Dates, ports and distance come from the tracker; edit any of them. Your edits are kept in this browser. In the print dialog choose <b>A4, Landscape</b> and turn on <b>Background graphics</b>.</p>
@@ -120,7 +119,7 @@
     (function () {
       const S = window.Sefi, $ = id => document.getElementById(id), esc = S.esc;
       const STORE = 'sefi-cert';
-      const FIELDS = ['names', 'dep', 'arr', 'from', 'to', 'nm', 'days', 'ocean', 'vessel', 'skipper', 'motto'];
+      const FIELDS = ['names', 'dep', 'arr', 'from', 'to', 'nm', 'days', 'ocean', 'vessel', 'motto'];
       let dests = null, track = [], pos = null, world = null, auto = {};
 
       // ---------- defaults from the tracker ----------
@@ -143,7 +142,7 @@
             dep: dayIso(depMs), arr: dayIso(arrMs),
             from: leg ? leg.name : '', to: cur ? cur.name : '',
             nm: Math.round(nm), days: Math.max(1, Math.round((arrMs - depMs) / 864e5)),
-            ocean: 'Atlantic Ocean', vessel: 'Sefi', skipper: '', motto: 'Fair winds and following seas', names: '',
+            ocean: 'Atlantic Ocean', vessel: 'Sefi', motto: 'Fair winds and following seas', names: '',
           },
           arrived, depMs, arrMs,
           route: leg_pts.concat(arrived || !cur ? [] : [[cur.lat, cur.lon]]),
@@ -215,8 +214,8 @@
       function render() {
         const v = values();
         const people = v.names.split('\n').map(s => s.trim()).filter(Boolean)
-          .map(s => { const m = s.split(/\s+[–—-]\s+/); return { name: m[0], role: (m[1] || 'crew').trim() }; });
-        if (!people.length) people.push({ name: 'Full Name', role: 'crew', placeholder: true });
+          .map(s => { const m = s.split(/\s+[–—-]\s+/); return { name: m[0], role: (m[1] || '').trim() }; });
+        if (!people.length) people.push({ name: 'Full Name', role: '', placeholder: true });
         const year = (v.arr || v.dep || '').slice(0, 4);
         const globe = auto.route && auto.route.length > 1 ? globeSvg(auto.route, auto.start, auto.end, v.from, v.to) : '';
         const nm = Number(v.nm) || 0, days = Number(v.days) || 0;
@@ -239,7 +238,7 @@
                   <div class="certify">Be it known to all who sail the seas that</div>
                   <div class="name" style="${p.placeholder ? 'opacity:.35' : ''}">${esc(p.name)}</div>
                   <div class="body">
-                    sailed as ${article(p.role)} <b>${esc(p.role)}</b> aboard the sailing yacht <b>${esc(v.vessel)}</b>
+                    sailed ${p.role ? `as ${article(p.role)} <b>${esc(p.role)}</b> ` : ''}aboard the sailing yacht <b>${esc(v.vessel)}</b>
                     and completed a crossing of the <b>${esc(v.ocean)}</b> under sail,
                     departing <b>${esc(v.from)}</b> on ${esc(fmtLong(v.dep))}
                     and making landfall at <b>${esc(v.to)}</b> on ${esc(fmtLong(v.arr))},
@@ -254,7 +253,7 @@
                 </div>
                 <div class="motto">“${esc(v.motto)}”</div>
                 <div class="sign-row">
-                  <div class="sign"><div class="who">${esc(v.skipper)}</div><div class="line">SKIPPER</div></div>
+                  <div class="sign"><div class="who"></div><div class="line">SKIPPER</div></div>
                   ${seal(year)}
                   <div class="sign"><div class="who" style="font-family:'Cormorant Garamond',serif;font-size:5mm;font-style:italic">${esc(fmtLong(v.arr))}</div><div class="line">DATE OF LANDFALL</div></div>
                 </div>
@@ -296,9 +295,9 @@
           touched[f] = true; render(); store(Object.assign(values(), { _edited: touched }));
         }));
         $('btn-reset').addEventListener('click', () => {
-          const names = $('f-names').value, skipper = $('f-skipper').value;
-          touched = { names: true, skipper: true };
-          fill(auto.values); $('f-names').value = names; $('f-skipper').value = skipper;
+          const names = $('f-names').value;
+          touched = { names: true };
+          fill(auto.values); $('f-names').value = names;
           render(); store(Object.assign(values(), { _edited: touched }));
         });
         $('btn-print').addEventListener('click', () => window.print());
