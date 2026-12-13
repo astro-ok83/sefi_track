@@ -1,9 +1,9 @@
 {
   "current": {
-    "name": "Le Marin, Martinique",
-    "lat": 14.465,
-    "lon": -60.87,
-    "setAt": "2026-11-25T11:30:00Z"
+    "name": "Gros Islet, Saint Lucia",
+    "lat": 14.07575,
+    "lon": -60.9482,
+    "setAt": "2026-12-13T18:07:15Z"
   },
   "history": [
     {
@@ -20,6 +20,14 @@
       "lon": -24.988,
       "arrivedAt": "2026-11-21T17:26:00Z",
       "leftAt": "2026-11-25T11:26:00Z",
+      "reached": true
+    },
+    {
+      "name": "Le Marin, Martinique",
+      "lat": 14.465,
+      "lon": -60.87,
+      "arrivedAt": "2026-12-13T18:07:15Z",
+      "leftAt": "2026-12-13T18:07:15Z",
       "reached": true
     }
   ]
