@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-14T16:30:40Z",
+  "fetchedAt": "2026-12-14T17:30:33Z",
   "boat": {
     "lat": 13.965458,
     "lon": -61.024181,
@@ -31,7 +31,7 @@
   },
   "alerts": [],
   "errors": {
-    "openMeteo": "HTTPError: HTTP Error 429: Too Many Requests"
+    "openMeteo": "URLError: <urlopen error _ssl.c:1001: The handshake operation timed out>"
   },
   "tropical": {
     "activeStorms": [],
