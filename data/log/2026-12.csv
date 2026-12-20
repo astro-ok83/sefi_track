@@ -1490,3 +1490,4 @@ timestamp_utc,lat,lon,speed_kts,course_deg,course,valid_fix,emergency,event,text
 2026-12-20T14:17:15Z,15.553271,-61.475008,6.0,22,NNE,true,false,Tracking message received.,
 2026-12-20T14:27:15Z,15.568956,-61.468741,6.0,22,NNE,true,false,Tracking message received.,
 2026-12-20T14:37:15Z,15.580963,-61.462883,0.0,0,N,true,false,Tracking message received.,
+2026-12-20T14:47:15Z,15.58106,-61.46267,0.0,0,N,true,false,Tracking interval received.,
