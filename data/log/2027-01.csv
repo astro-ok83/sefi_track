@@ -10,3 +10,4 @@ timestamp_utc,lat,lon,speed_kts,course_deg,course,valid_fix,emergency,event,text
 2027-01-02T15:01:00Z,16.064618,-61.780415,5.5,158,SSE,true,false,Tracking message received.,
 2027-01-02T15:11:00Z,16.049361,-61.776745,5.5,158,SSE,true,false,Tracking message received.,
 2027-01-02T15:21:00Z,16.03445,-61.77327,5.5,158,SSE,true,false,Tracking message received.,
+2027-01-02T15:31:00Z,16.01914,-61.77196,7.1,180,S,true,false,Tracking message received.,
