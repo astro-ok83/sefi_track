@@ -2,3 +2,4 @@ timestamp_utc,lat,lon,speed_kts,course_deg,course,valid_fix,emergency,event,text
 2027-01-02T12:51:00Z,16.168366,-61.777388,0.0,0,N,true,false,Tracking turned on from device.,
 2027-01-02T13:01:00Z,16.16841,-61.777388,0.0,0,N,true,false,Tracking interval received.,
 2027-01-02T14:01:00Z,16.156821,-61.784641,6.6,180,S,true,false,Tracking interval received.,
+2027-01-02T14:11:00Z,16.141448,-61.784405,3.2,180,S,true,false,Tracking message received.,
